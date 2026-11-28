@@ -31,7 +31,7 @@ FastAPI service (Docker)
        +-- optional /data/script-bundle (clasp checkout)
 ~~~
 
-The service authenticates to Google using a service-account JSON key mounted as a read-only Docker file. Share the target spreadsheet with the service-account email as a Viewer. Do not commit the key to Git.
+The service authenticates to Google using a service-account JSON key mounted as a read-only Docker file. Share the target spreadsheet with the service-account email as a Viewer. The key is stored outside the Git repository.
 
 ## Quick start on VPS
 
@@ -40,13 +40,12 @@ The service authenticates to Google using a service-account JSON key mounted as 
 1. Create or select a Google Cloud project.
 2. Enable Google Sheets API and Google Drive API.
 3. Create a service account and generate a JSON key.
-4. Copy the JSON key to the VPS outside the repository. The container runs with UID/GID 10001, so make the key readable by that group only:
+4. Copy the key to a directory outside the repository. The container runs with UID/GID 10001, so make the key readable by that group only:
 
 ~~~bash
-sudo install -d -o root -g 10001 -m 750 /opt/google-sheets-lab/secrets
+sudo install -d -o root -g 10001 -m 750 /etc/google-sheets-lab
 sudo install -o root -g 10001 -m 640 /path/to/downloaded-key.json \
-  /opt/google-sheets-lab/secrets/google-service-account.json
-mkdir -p script-bundle
+  /etc/google-sheets-lab/google-service-account.json
 ~~~
 
 The host file remains owned by root and is not world-readable. The container's non-root lab user belongs to GID 10001 and can read it through the read-only bind mount.
@@ -62,10 +61,11 @@ A service account only sees files that have been shared with it or are otherwise
 git clone https://github.com/brusvv/google-sheets-lab.git
 cd google-sheets-lab
 cp .env.example .env
+mkdir -p script-bundle
 openssl rand -hex 32
 ~~~
 
-Put the generated random value into LAB_API_TOKEN. Set GOOGLE_SERVICE_ACCOUNT_FILE to the mounted key path. Never commit .env or the key.
+Put the generated random value into LAB_API_TOKEN. The service-account path is configured in docker-compose.yml and points to /etc/google-sheets-lab/google-service-account.json. Never commit .env or the key.
 
 Example .env:
 
@@ -165,7 +165,7 @@ The unit tests use sample Google API payloads and do not require Google credenti
 ## Security notes
 
 - Read-only Google scopes only: spreadsheets.readonly and drive.metadata.readonly.
-- The service-account key is mounted, never baked into the image.
+- The service-account key is mounted from outside the repository and is never baked into the image.
 - Export API routes require a separate random bearer token.
 - The compose file only publishes to loopback by default.
 - ZIP exports are stored in a Docker volume and pruned by retention age.
