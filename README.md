@@ -40,13 +40,16 @@ The service authenticates to Google using a service-account JSON key mounted as 
 1. Create or select a Google Cloud project.
 2. Enable Google Sheets API and Google Drive API.
 3. Create a service account and generate a JSON key.
-4. Copy the JSON key to the VPS outside the repository, for example:
+4. Copy the JSON key to the VPS outside the repository. The container runs with UID/GID 10001, so make the key readable by that group only:
 
 ~~~bash
-sudo install -d -m 700 /opt/google-sheets-lab/secrets
-sudo install -m 600 /path/to/downloaded-key.json \
+sudo install -d -o root -g 10001 -m 750 /opt/google-sheets-lab/secrets
+sudo install -o root -g 10001 -m 640 /path/to/downloaded-key.json \
   /opt/google-sheets-lab/secrets/google-service-account.json
+mkdir -p script-bundle
 ~~~
+
+The host file remains owned by root and is not world-readable. The container's non-root lab user belongs to GID 10001 and can read it through the read-only bind mount.
 
 5. Open the JSON key locally and copy its client_email.
 6. Share the spreadsheet with that email as Viewer.
