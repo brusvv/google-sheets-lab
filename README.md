@@ -60,17 +60,18 @@ A service account only sees files that have been shared with it or are otherwise
 ~~~bash
 git clone https://github.com/brusvv/google-sheets-lab.git
 cd google-sheets-lab
+git checkout feature/workbook-exporter
 cp .env.example .env
 mkdir -p script-bundle
 openssl rand -hex 32
 ~~~
 
-Put the generated random value into LAB_API_TOKEN. The service-account path is configured in docker-compose.yml and points to /etc/google-sheets-lab/google-service-account.json. Never commit .env or the key.
+Copy the generated random value into LAB_API_TOKEN in .env. The service-account path is configured in docker-compose.yml and points to /etc/google-sheets-lab/google-service-account.json. Never commit .env or the key.
 
 Example .env:
 
 ~~~dotenv
-LAB_API_TOKEN=replace-with-a-long-random-secret
+LAB_API_TOKEN=
 GOOGLE_SERVICE_ACCOUNT_FILE=/run/secrets/google-service-account.json
 EXPORT_DIR=/data/exports
 MAX_EXPORT_BYTES=104857600
