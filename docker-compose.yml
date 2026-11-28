@@ -1,0 +1,39 @@
+services:
+  sheets-lab:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: google-sheets-lab
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      GOOGLE_SERVICE_ACCOUNT_FILE: /run/secrets/google-service-account.json
+      EXPORT_DIR: /data/exports
+      SCRIPT_BUNDLE_DIR: /data/script-bundle
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - sheets_lab_exports:/data/exports
+      - ./script-bundle:/data/script-bundle:ro
+      - ./secrets/google-service-account.json:/run/secrets/google-service-account.json:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  sheets_lab_exports:
