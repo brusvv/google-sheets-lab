@@ -10,6 +10,9 @@ credentials*.json
 .clasprc.json
 token*.json
 
+# Local Apps Script checkout mounted into the container
+script-bundle/
+
 # Python
 __pycache__/
 *.py[cod]
