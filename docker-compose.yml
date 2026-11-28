@@ -16,7 +16,7 @@ services:
     volumes:
       - sheets_lab_exports:/data/exports
       - ./script-bundle:/data/script-bundle:ro
-      - ./secrets/google-service-account.json:/run/secrets/google-service-account.json:ro
+      - /etc/google-sheets-lab/google-service-account.json:/run/secrets/google-service-account.json:ro
     read_only: true
     tmpfs:
       - /tmp:size=64m,mode=1777
